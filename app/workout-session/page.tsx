@@ -2,10 +2,10 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Clock, Dumbbell, Play, RotateCcw, Target, Zap, Heart, StretchVerticalIcon as Stretch } from 'lucide-react'
+import { ArrowLeft, Clock, Dumbbell, Target, Zap, Heart, StretchVerticalIcon as Stretch } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Progress } from "@/components/ui/progress" // Assuming shadcn/ui Progress component is available
+import { Progress } from "@/components/ui/progress"
 
 const getWorkoutPartIcon = (workoutPart: string) => {
   switch (workoutPart) {
@@ -37,17 +37,17 @@ export default function WorkoutSessionPage() {
     const queue: any[] = []
 
     // Initial countdown
-    queue.push({ type: 'initialCountdown', duration: 5, title: 'Get Ready!' })
+    queue.push({ type: "initialCountdown", duration: 5, title: "Get Ready!" })
 
-    const allExercisesInOrder = workoutData.flatMap(section => section.exercises || [])
+    const allExercisesInOrder = workoutData.flatMap((section) => section.exercises || [])
     let currentExerciseGlobalIndex = 0
 
-    workoutData.forEach(section => {
+    workoutData.forEach((section) => {
       if (section.exercises && section.exercises.length > 0) {
         section.exercises.forEach((exercise: any, index: number) => {
           // Add exercise step
           queue.push({
-            type: 'exercise',
+            type: "exercise",
             title: exercise.name,
             description: exercise.description,
             duration: Number.parseInt(exercise.minTime?.split(" ")[0]) || 30,
@@ -62,10 +62,10 @@ export default function WorkoutSessionPage() {
           // Use exercise's restTime or default 10s if not specified/zero
           if (currentExerciseGlobalIndex < allExercisesInOrder.length) {
             const restDuration = Number.parseInt(exercise.restTime?.split(" ")[0]) || 10
-            const nextExerciseName = allExercisesInOrder[currentExerciseGlobalIndex]?.name || 'Next Exercise'
+            const nextExerciseName = allExercisesInOrder[currentExerciseGlobalIndex]?.name || "Next Exercise"
             queue.push({
-              type: 'rest',
-              title: 'Rest',
+              type: "rest",
+              title: "Rest",
               duration: restDuration,
               nextExerciseName: nextExerciseName,
             })
@@ -138,7 +138,11 @@ export default function WorkoutSessionPage() {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 text-center">
         <h1 className="text-4xl font-bold mb-4">Workout Finished!</h1>
         <p className="text-muted-foreground text-lg mb-8">Great job completing your workout!</p>
-        <Button onClick={() => router.push("/")} className="gap-2" style={{ backgroundColor: '#8A6BFC', color: 'white' }}>
+        <Button
+          onClick={() => router.push("/")}
+          className="gap-2"
+          style={{ backgroundColor: "#8A6BFC", color: "white" }}
+        >
           <ArrowLeft className="h-4 w-4" />
           Back to Flex Workout
         </Button>
@@ -159,12 +163,12 @@ export default function WorkoutSessionPage() {
 
       <Card className="w-full max-w-2xl text-center p-8">
         <CardHeader>
-          {currentStep.type === 'initialCountdown' && (
-            <CardTitle className="text-5xl font-extrabold mb-4" style={{ color: '#8A6BFC' }}>
+          {currentStep.type === "initialCountdown" && (
+            <CardTitle className="text-5xl font-extrabold mb-4" style={{ color: "#8A6BFC" }}>
               {currentStep.title}
             </CardTitle>
           )}
-          {currentStep.type === 'exercise' && (
+          {currentStep.type === "exercise" && (
             <>
               <CardTitle className="text-4xl font-bold mb-2">{currentStep.title}</CardTitle>
               <p className="text-muted-foreground text-lg">{currentStep.description}</p>
@@ -184,9 +188,9 @@ export default function WorkoutSessionPage() {
               </div>
             </>
           )}
-          {currentStep.type === 'rest' && (
+          {currentStep.type === "rest" && (
             <>
-              <CardTitle className="text-5xl font-extrabold mb-2" style={{ color: '#FF9B3E' }}>
+              <CardTitle className="text-5xl font-extrabold mb-2" style={{ color: "#FF9B3E" }}>
                 {currentStep.title}
               </CardTitle>
               <p className="text-muted-foreground text-lg">Next: {currentStep.nextExerciseName}</p>
@@ -194,10 +198,15 @@ export default function WorkoutSessionPage() {
           )}
         </CardHeader>
         <CardContent className="mt-8">
-          <div className="text-9xl font-extrabold mb-8" style={{ color: '#8A6BFC' }}>
+          <div className="text-9xl font-extrabold mb-8" style={{ color: "#8A6BFC" }}>
             {countdown}
           </div>
-          <Progress value={progressValue} className="w-full h-4" style={{ backgroundColor: '#B2F4F9' + '50' }} indicatorColor="#8A6BFC" />
+          <Progress
+            value={progressValue}
+            className="w-full h-4"
+            style={{ backgroundColor: "#B2F4F9" + "50" }}
+            indicatorColor="#8A6BFC"
+          />
         </CardContent>
       </Card>
     </div>

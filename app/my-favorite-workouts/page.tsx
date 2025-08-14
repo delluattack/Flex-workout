@@ -1,99 +1,111 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, Star, Clock, Target, Heart, Dumbbell, RotateCcw } from 'lucide-react'
+import { ArrowLeft, Star, Play, MoreVertical, Clock, Dumbbell, Target } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 
-interface WorkoutHistory {
-  id: number
-  date: string
-  format: string
-  duration: number
-  exercises: number
-  structure: any[]
-  settings: {
-    warmupDuration: number
-    workoutReps: number
-    workoutSets: number
-    stretchingDuration: number
-    bodyPart: string
-    equipment: string
-    focus: string
-    rounds: number
-    bonusExercises: number
-    finisher: boolean
-    presetType?: string
-  }
-  isFavorite?: boolean
-}
+// Mock favorite workouts data
+const favoriteWorkouts = [
+  {
+    id: "1",
+    name: "Morning Energy Boost",
+    description: "Quick 20-minute workout to start your day",
+    duration: 20,
+    exercises: 6,
+    difficulty: "Beginner",
+    type: "Cardio",
+    lastUsed: "2024-01-15",
+    timesCompleted: 12,
+    exercises_list: ["Jumping Jacks", "Push-ups", "Squats", "Arm Circles", "Triceps Dips", "Hamstring Stretch"],
+  },
+  {
+    id: "2",
+    name: "Upper Body Strength",
+    description: "Focus on building upper body muscle and strength",
+    duration: 45,
+    exercises: 8,
+    difficulty: "Intermediate",
+    type: "Strength",
+    lastUsed: "2024-01-13",
+    timesCompleted: 8,
+    exercises_list: [
+      "Push-ups",
+      "Triceps Dips",
+      "Bicep Curls",
+      "Chest Fly",
+      "Band Pull-Aparts",
+      "Modified Push-ups",
+      "Resistance Band Rows",
+      "Arm Circles",
+    ],
+  },
+  {
+    id: "3",
+    name: "Full Body Flow",
+    description: "Complete workout targeting all major muscle groups",
+    duration: 60,
+    exercises: 12,
+    difficulty: "Advanced",
+    type: "Full Body",
+    lastUsed: "2024-01-11",
+    timesCompleted: 5,
+    exercises_list: [
+      "Push-ups",
+      "Squats",
+      "Deadlifts",
+      "Triceps Dips",
+      "Bicep Curls",
+      "Resistance Band Rows",
+      "Jumping Jacks",
+      "Arm Circles",
+      "Hamstring Stretch",
+      "Chest Fly",
+      "Band Pull-Aparts",
+      "Modified Push-ups",
+    ],
+  },
+]
 
 export default function MyFavoriteWorkoutsPage() {
-  const [workoutHistory, setWorkoutHistory] = useState<WorkoutHistory[]>([])
-  const [favoriteWorkoutIds, setFavoriteWorkoutIds] = useState<number[]>([])
+  const [selectedWorkout, setSelectedWorkout] = useState<string | null>(null)
 
-  // Load workout history and favorite workout IDs from localStorage
-  useEffect(() => {
-    const savedHistory = localStorage.getItem("workout-history")
-    const savedFavoriteIds = localStorage.getItem("favorite-workouts")
-
-    if (savedHistory) {
-      try {
-        const history = JSON.parse(savedHistory)
-        setWorkoutHistory(history)
-      } catch (error) {
-        console.error("Error loading workout history from localStorage:", error)
-      }
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case "Beginner":
+        return "#1AAD85"
+      case "Intermediate":
+        return "#FF9B3E"
+      case "Advanced":
+        return "#967ECA"
+      default:
+        return "#8A6BFC"
     }
+  }
 
-    if (savedFavoriteIds) {
-      try {
-        const favoriteIds = JSON.parse(savedFavoriteIds)
-        setFavoriteWorkoutIds(favoriteIds)
-      } catch (error) {
-        console.error("Error loading favorite workout IDs from localStorage:", error)
-      }
+  const getTypeColor = (type: string) => {
+    switch (type) {
+      case "Cardio":
+        return "#04C9D0"
+      case "Strength":
+        return "#8A6BFC"
+      case "Full Body":
+        return "#96DBDB"
+      default:
+        return "#8A6BFC"
     }
-  }, [])
-
-  // Save favorite workout IDs to localStorage whenever they change
-  useEffect(() => {
-    localStorage.setItem("favorite-workouts", JSON.stringify(favoriteWorkoutIds))
-  }, [favoriteWorkoutIds])
-
-  const toggleFavoriteWorkout = (workoutId: number) => {
-    setFavoriteWorkoutIds((prev) => {
-      const newFavorites = [...prev]
-      const index = newFavorites.indexOf(workoutId)
-
-      if (index > -1) {
-        // Already favorited, remove it
-        newFavorites.splice(index, 1)
-      } else {
-        // Not favorited, add it
-        newFavorites.unshift(workoutId) // Add to the beginning to keep recent favorites
-        if (newFavorites.length > 30) {
-          newFavorites.pop() // Remove the oldest if over limit
-        }
-      }
-      return newFavorites
-    })
   }
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
     })
   }
-
-  const favoritedWorkouts = workoutHistory.filter(workout => favoriteWorkoutIds.includes(workout.id));
 
   return (
     <div className="min-h-screen bg-background">
@@ -101,100 +113,134 @@ export default function MyFavoriteWorkoutsPage() {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center gap-4 mb-4">
-            <Link href="/workout-history">
+            <Link href="/">
               <Button variant="ghost" className="gap-2">
                 <ArrowLeft className="h-4 w-4" />
-                Back to History
+                Back to Home
               </Button>
             </Link>
           </div>
 
           <div className="flex justify-between items-center mb-2">
             <h1 className="text-4xl font-bold tracking-tight flex items-center gap-3">
-              <Star className="h-8 w-8 text-yellow-500" />
-              My Favorited Workouts
+              <Star className="h-8 w-8" style={{ color: "#8A6BFC" }} />
+              My Favorite Workouts
             </h1>
+            <Button className="gap-2" style={{ backgroundColor: "#8A6BFC" }}>
+              <Star className="h-4 w-4" />
+              Create New Workout
+            </Button>
           </div>
 
-          <p className="text-muted-foreground text-lg">Your saved workout routines ({favoritedWorkouts.length} total)</p>
+          <p className="text-muted-foreground text-lg">
+            Your saved workout routines ({favoriteWorkouts.length} workouts)
+          </p>
         </div>
 
-        {/* Favorited Workouts Grid */}
-        {favoritedWorkouts.length > 0 ? (
-          <div className="grid gap-4">
-            {favoritedWorkouts.map((workout) => (
+        {/* Favorite Workouts Grid */}
+        {favoriteWorkouts.length === 0 ? (
+          <div className="text-center py-16">
+            <Star className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+            <h2 className="text-2xl font-semibold mb-2">No favorite workouts yet</h2>
+            <p className="text-muted-foreground mb-6">Create and save your custom workout routines to see them here</p>
+            <Link href="/flex-workout">
+              <Button>Create Your First Workout</Button>
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {favoriteWorkouts.map((workout) => (
               <Card key={workout.id} className="hover:shadow-lg transition-shadow">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-4">
-                      <div 
-                        className="flex items-center justify-center w-12 h-12 rounded-full text-white font-bold"
-                        style={{ backgroundColor: '#8A6BFC' }}
-                      >
-                        {(workout.settings.presetType || workout.format).charAt(0).toUpperCase()}
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-semibold capitalize">{workout.settings.presetType || workout.format} Workout</h3>
-                        <p className="text-sm text-muted-foreground">{formatDate(workout.date)}</p>
-                      </div>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant={favoriteWorkoutIds.includes(workout.id) ? "default" : "outline"}
-                      onClick={() => toggleFavoriteWorkout(workout.id)}
-                      className={favoriteWorkoutIds.includes(workout.id) ? "text-white hover:opacity-90" : ""}
-                      style={favoriteWorkoutIds.includes(workout.id) ? { backgroundColor: '#FF9B3E' } : {}}
+                <CardHeader>
+                  <div className="flex justify-between items-start mb-3">
+                    <CardTitle className="text-xl">{workout.name}</CardTitle>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm">
+                          <MoreVertical className="h-4 w-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem>Edit Workout</DropdownMenuItem>
+                        <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                        <DropdownMenuItem>Share</DropdownMenuItem>
+                        <DropdownMenuItem className="text-red-600">Remove from Favorites</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+
+                  <p className="text-muted-foreground text-sm mb-4">{workout.description}</p>
+
+                  {/* Workout Stats */}
+                  <div className="flex gap-2 flex-wrap mb-4">
+                    <Badge
+                      variant="secondary"
+                      style={{
+                        backgroundColor: getDifficultyColor(workout.difficulty) + "20",
+                        color: getDifficultyColor(workout.difficulty),
+                      }}
                     >
-                      <Heart 
-                        className={`h-4 w-4 ${favoriteWorkoutIds.includes(workout.id) ? 'fill-current' : ''}`} 
-                      />
+                      {workout.difficulty}
+                    </Badge>
+                    <Badge
+                      variant="outline"
+                      style={{ borderColor: getTypeColor(workout.type), color: getTypeColor(workout.type) }}
+                    >
+                      {workout.type}
+                    </Badge>
+                  </div>
+
+                  <div className="flex justify-between text-sm text-muted-foreground mb-4">
+                    <div className="flex items-center gap-1">
+                      <Clock className="h-4 w-4" />
+                      <span>{workout.duration} min</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Dumbbell className="h-4 w-4" />
+                      <span>{workout.exercises} exercises</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <Target className="h-4 w-4" />
+                      <span>{workout.timesCompleted}x done</span>
+                    </div>
+                  </div>
+                </CardHeader>
+
+                <CardContent>
+                  {/* Exercise Preview */}
+                  <div className="mb-4">
+                    <h4 className="text-sm font-medium mb-2">Exercises:</h4>
+                    <div className="flex flex-wrap gap-1">
+                      {workout.exercises_list.slice(0, 4).map((exercise, index) => (
+                        <Badge key={index} variant="outline" className="text-xs">
+                          {exercise}
+                        </Badge>
+                      ))}
+                      {workout.exercises_list.length > 4 && (
+                        <Badge variant="outline" className="text-xs">
+                          +{workout.exercises_list.length - 4} more
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between items-center mb-4">
+                    <span className="text-sm text-muted-foreground">Last used: {formatDate(workout.lastUsed)}</span>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-2">
+                    <Button className="flex-1 gap-2" style={{ backgroundColor: "#8A6BFC" }}>
+                      <Play className="h-4 w-4" />
+                      Start Workout
                     </Button>
-                  </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{workout.duration} min</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Target className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{workout.exercises} exercises</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <RotateCcw className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{workout.settings.workoutReps} sets</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Dumbbell className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm capitalize">{workout.settings.focus}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2 flex-wrap">
-                    <Badge variant="secondary">{workout.settings.equipment}</Badge>
-                    <Badge variant="outline">{workout.settings.bodyPart}</Badge>
-                    {workout.settings.warmupDuration > 0 && (
-                      <Badge variant="secondary">Warm-up: {workout.settings.warmupDuration}min</Badge>
-                    )}
-                    {workout.settings.stretchingDuration > 0 && (
-                      <Badge variant="secondary">Stretching: {workout.settings.stretchingDuration}min</Badge>
-                    )}
+                    <Button variant="outline" size="sm">
+                      Preview
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
             ))}
-          </div>
-        ) : (
-          /* Empty State */
-          <div className="text-center py-16">
-            <Star className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-            <h2 className="text-2xl font-semibold mb-2">No favorited workouts yet</h2>
-            <p className="text-muted-foreground mb-6">
-              Go to your Workout History and click the heart icon to save a workout!
-            </p>
-            <Link href="/workout-history">
-              <Button>View Workout History</Button>
-            </Link>
           </div>
         )}
       </div>

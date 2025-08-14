@@ -2,184 +2,13 @@
 
 import { useState, useMemo, useEffect } from "react"
 import Link from "next/link"
-import { Search, Filter, Plus, Dumbbell, Flame, Heart, Zap, StretchVerticalIcon as Stretch, Star, Shuffle } from 'lucide-react'
+import { Search, Filter, Plus, Dumbbell, Flame, Heart, Zap, StretchVerticalIcon as Stretch, Star } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-
-// Sample workout exercises data with new structure
-const exercises = [
-  {
-    id: 1,
-    name: "Push-ups",
-    equipment: "Weightless",
-    impact: "Low Impact",
-    movement: "Full Movement",
-    targetMuscle: "Chest",
-    bodyRegion: "Upper Body",
-    workoutPart: "Core Strengthening",
-    recommendedReps: "8-15 reps",
-    minTime: "30 seconds",
-    restTime: "60 seconds",
-    description: "Classic bodyweight exercise targeting chest, shoulders, and triceps",
-  },
-  {
-    id: 2,
-    name: "Squats",
-    equipment: "Weightless",
-    impact: "Low Impact",
-    movement: "Full Movement",
-    targetMuscle: "Quadriceps",
-    bodyRegion: "Lower Body",
-    workoutPart: "Core Strengthening",
-    recommendedReps: "12-20 reps",
-    minTime: "45 seconds",
-    restTime: "60 seconds",
-    description: "Fundamental lower body exercise for quads, glutes, and hamstrings",
-  },
-  {
-    id: 3,
-    name: "Deadlifts",
-    equipment: "Gym",
-    impact: "High Impact",
-    movement: "Full Movement",
-    targetMuscle: "Hamstrings",
-    bodyRegion: "Lower Body",
-    workoutPart: "Core Strengthening",
-    recommendedReps: "6-10 reps",
-    minTime: "60 seconds",
-    restTime: "2-3 minutes",
-    description: "Compound movement targeting posterior chain muscles",
-  },
-  {
-    id: 4,
-    name: "Triceps Dips",
-    equipment: "Weightless",
-    impact: "Low Impact",
-    movement: "Full Movement",
-    targetMuscle: "Triceps",
-    bodyRegion: "Arms",
-    workoutPart: "Core Strengthening",
-    recommendedReps: "8-12 reps",
-    minTime: "30 seconds",
-    restTime: "60 seconds",
-    description: "Upper body exercise targeting triceps using body weight",
-  },
-  {
-    id: 5,
-    name: "Bicep Curls",
-    equipment: "Dumbbells",
-    impact: "Low Impact",
-    movement: "Full Movement",
-    targetMuscle: "Biceps",
-    bodyRegion: "Arms",
-    workoutPart: "Core Strengthening",
-    recommendedReps: "10-15 reps",
-    minTime: "45 seconds",
-    restTime: "60 seconds",
-    description: "Isolation exercise targeting bicep muscles",
-  },
-  {
-    id: 6,
-    name: "Resistance Band Rows",
-    equipment: "Elastic",
-    impact: "Low Impact",
-    movement: "Full Movement",
-    targetMuscle: "Latissimus Dorsi",
-    bodyRegion: "Back",
-    workoutPart: "Core Strengthening",
-    recommendedReps: "12-15 reps",
-    minTime: "40 seconds",
-    restTime: "60 seconds",
-    description: "Back exercise using resistance bands for pulling movement",
-  },
-  {
-    id: 7,
-    name: "Modified Push-ups",
-    equipment: "Weightless",
-    impact: "Low Impact",
-    movement: "Modified",
-    targetMuscle: "Chest",
-    bodyRegion: "Upper Body",
-    workoutPart: "Core Strengthening",
-    recommendedReps: "8-12 reps",
-    minTime: "30 seconds",
-    restTime: "60 seconds",
-    description: "Knee push-ups for beginners or those building strength",
-  },
-  {
-    id: 8,
-    name: "Jumping Jacks",
-    equipment: "Weightless",
-    impact: "High Impact",
-    movement: "Full Movement",
-    targetMuscle: "Full Body",
-    bodyRegion: "Full Body",
-    workoutPart: "Cardio",
-    recommendedReps: "20-30 reps",
-    minTime: "30 seconds",
-    restTime: "30 seconds",
-    description: "High-intensity cardio exercise for full body activation",
-  },
-  {
-    id: 9,
-    name: "Arm Circles",
-    equipment: "Weightless",
-    impact: "Low Impact",
-    movement: "Full Movement",
-    targetMuscle: "Shoulders",
-    bodyRegion: "Arms",
-    workoutPart: "Warm-up",
-    recommendedReps: "10-15 each direction",
-    minTime: "30 seconds",
-    restTime: "15 seconds",
-    description: "Dynamic warm-up exercise for shoulder mobility",
-  },
-  {
-    id: 10,
-    name: "Hamstring Stretch",
-    equipment: "Weightless",
-    impact: "Low Impact",
-    movement: "Modified",
-    targetMuscle: "Hamstrings",
-    bodyRegion: "Lower Body",
-    workoutPart: "Stretching",
-    recommendedReps: "Hold 30 seconds",
-    minTime: "30 seconds",
-    restTime: "15 seconds",
-    description: "Static stretch for hamstring flexibility",
-  },
-  {
-    id: 11,
-    name: "Chest Fly",
-    equipment: "Gym",
-    impact: "Low Impact",
-    movement: "Full Movement",
-    targetMuscle: "Chest",
-    bodyRegion: "Upper Body",
-    workoutPart: "Core Strengthening",
-    recommendedReps: "10-12 reps",
-    minTime: "45 seconds",
-    restTime: "90 seconds",
-    description: "Isolation exercise for chest using cable machine or dumbbells",
-  },
-  {
-    id: 12,
-    name: "Band Pull-Aparts",
-    equipment: "Elastic",
-    impact: "Low Impact",
-    movement: "Full Movement",
-    targetMuscle: "Rear Deltoids",
-    bodyRegion: "Back",
-    workoutPart: "Warm-up",
-    recommendedReps: "15-20 reps",
-    minTime: "30 seconds",
-    restTime: "30 seconds",
-    description: "Shoulder activation exercise using resistance band",
-  },
-]
+import { exercises } from "@/lib/exercises"
 
 const getWorkoutPartIcon = (workoutPart: string) => {
   switch (workoutPart) {
@@ -273,22 +102,25 @@ export default function ExercisesPage() {
       <div className="container mx-auto px-4 py-8">
         {/* Navigation Menu */}
         <div className="mb-8">
-          <nav className="flex items-center justify-center gap-8 p-4 rounded-lg border" style={{ backgroundColor: '#B2F4F9' + '20' }}>
-            <Link 
-              href="/" 
+          <nav
+            className="flex items-center justify-center gap-8 p-4 rounded-lg border"
+            style={{ backgroundColor: "#B2F4F9" + "20" }}
+          >
+            <Link
+              href="/"
               className="px-4 py-2 rounded-lg font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               Flex Workout
             </Link>
-            <Link 
-              href="/exercises" 
+            <Link
+              href="/exercises"
               className="px-4 py-2 rounded-lg font-medium transition-colors"
-              style={{ backgroundColor: '#8A6BFC', color: 'white' }}
+              style={{ backgroundColor: "#8A6BFC", color: "white" }}
             >
               Exercises
             </Link>
-            <Link 
-              href="/workout-history" 
+            <Link
+              href="/workout-history"
               className="px-4 py-2 rounded-lg font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               Workout History
@@ -424,7 +256,7 @@ export default function ExercisesPage() {
                     variant={favorites.has(exercise.id) ? "default" : "outline"}
                     onClick={() => toggleFavorite(exercise.id)}
                     className={favorites.has(exercise.id) ? "text-white hover:opacity-90" : ""}
-                    style={favorites.has(exercise.id) ? { backgroundColor: '#8A6BFC' } : {}}
+                    style={favorites.has(exercise.id) ? { backgroundColor: "#8A6BFC" } : {}}
                   >
                     {favorites.has(exercise.id) ? <Dumbbell className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                   </Button>
@@ -472,7 +304,7 @@ export default function ExercisesPage() {
                   variant={favorites.has(exercise.id) ? "default" : "outline"}
                   onClick={() => toggleFavorite(exercise.id)}
                   className={`w-full mt-4 ${favorites.has(exercise.id) ? "text-white hover:opacity-90" : ""}`}
-                  style={favorites.has(exercise.id) ? { backgroundColor: '#8A6BFC' } : {}}
+                  style={favorites.has(exercise.id) ? { backgroundColor: "#8A6BFC" } : {}}
                 >
                   {favorites.has(exercise.id) ? (
                     <>
